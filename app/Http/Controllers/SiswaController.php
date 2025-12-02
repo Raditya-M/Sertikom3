@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Models\KelasDetail;
 use App\Models\Jurusan;
 use App\Models\TahunAjar;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class SiswaController extends Controller
@@ -13,11 +15,35 @@ class SiswaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $siswas = Siswa::latest()->get();
         $kelas = Kelas::all();
         $jurusan = Jurusan::all();
+
+            $search = $request->search;
+            $filterKelas = $request->kelas;
+            $filterJurusan = $request->jurusan;
+
+            $siswas = Siswa::query()
+                ->when($search, function ($q) use ($search) {
+                    $q->where('nama_lengkap', 'like', "%$search%")
+                    ->orWhere('nisn', 'like', "%$search%");
+                })
+                ->when($filterKelas, function ($q) use ($filterKelas) {
+                    $q->where('kelas_id', $filterKelas);
+                })
+                ->when($filterJurusan, function ($q) use ($filterJurusan) {
+                    $q->whereHas('jurusan', function($qr) use ($filterJurusan) {
+                        $qr->where('id', $filterJurusan);
+                    });
+                })
+                ->latest()
+                ->paginate(10);
+
+            $kelas = Kelas::all();
+            $jurusan = Jurusan::all();
+
 
         return view('siswa.index', compact('siswas', 'kelas', 'jurusan'));
     }
@@ -38,19 +64,22 @@ class SiswaController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $request->validate([
-            'nama_lengkap' => 'required',
-            'nisn' => 'required|unique:siswas',
-            'kelas_id' => 'required',
-            'jurusan_id' => 'required',
-            'tahun_ajar_id' => 'required',
-            'tanggal_lahir' => 'required|date',
-            'jenis_kelamin' => 'required',
-            'alamat' => 'required',
-        ]);
+{
+    $request->validate([
+        'nama_lengkap' => 'required',
+        'nisn' => 'required|unique:siswas',
+        'kelas_id' => 'required',
+        'jurusan_id' => 'required',
+        'tahun_ajar_id' => 'required',
+        'tanggal_lahir' => 'required|date',
+        'jenis_kelamin' => 'required',
+        'alamat' => 'required',
+    ]);
 
-        Siswa::create([
+    DB::transaction(function() use ($request) {
+
+        // 1. Buat siswa baru dan simpen ke variabel $siswa
+        $siswa = Siswa::create([
             'nama_lengkap' => $request->nama_lengkap,
             'nisn' => $request->nisn,
             'kelas_id' => $request->kelas_id,
@@ -59,10 +88,21 @@ class SiswaController extends Controller
             'tanggal_lahir' => $request->tanggal_lahir,
             'jenis_kelamin' => $request->jenis_kelamin,
             'alamat' => $request->alamat,
+            'status' => 'aktif',
         ]);
 
-    return redirect()->route('siswa.index')->with('success', 'Siswa berhasil ditambahkan!');
-    }
+        // 2. Buat riwayat kelas pertama untuk siswa ini
+        KelasDetail::create([
+            'siswa_id' => $siswa->id,
+            'kelas_id' => $siswa->kelas_id,
+            'tahun_ajar_id' => $siswa->tahun_ajar_id,
+            'status' => 'aktif',
+        ]);
+
+    });
+
+    return redirect()->route('siswa.index')->with('success', 'Siswa berhasil ditambahkan dan riwayat kelas dibuat!');
+}
 
 
     /**
@@ -121,24 +161,6 @@ class SiswaController extends Controller
         $siswa->delete();
 
         return redirect()->route('siswa.index')->with('success', 'Siswa berhasil dihapus!');
-    }
-
-    public function naikKelas(Request $request, $id)
-    {
-        $siswa = Siswa::findOrFail($id);
-
-        $request->validate([
-            'kelas_baru' => 'required|exists:kelas,id',
-        ]);
-
-        // Update kelas siswa
-        $siswa->update([
-            'kelas_id' => $request->kelas_baru
-        ]);
-
-        return redirect()->route('siswa.index', $id)->with('success', 'Kelas siswa berhasil diubah!');
-    
-
     }
 
 

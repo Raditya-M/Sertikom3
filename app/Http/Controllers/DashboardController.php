@@ -10,15 +10,36 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $siswas = Siswa::all();
         $tahunAjarAktif = TahunAjar::latest()->first();
         $totalJurusan = Jurusan::count();
         $totalKelas = Kelas::count();
         $totalSiswa = Siswa::count();
+        $kelas = Kelas::all();
+        $jurusan = Jurusan::all();
 
-        return view('dashboard', compact('siswas', 'totalKelas', 'totalSiswa', 'totalJurusan', 'tahunAjarAktif'));
+
+        $search = $request->search;
+    $kelasFilter = $request->kelas;
+    $jurusanFilter = $request->jurusan;
+
+    $siswas = Siswa::with(['kelas', 'jurusan'])
+        ->when($search, function ($q) use ($search) {
+            $q->where('nama_lengkap', 'like', "%$search%")
+              ->orWhere('nisn', 'like', "%$search%");
+        })
+        ->when($kelasFilter, function ($q) use ($kelasFilter) {
+            $q->where('kelas_id', $kelasFilter);
+        })
+        ->when($jurusanFilter, function ($q) use ($jurusanFilter) {
+            $q->where('jurusan_id', $jurusanFilter);
+        })
+        ->take(10) // biar ga full table di dashboard
+        ->get();
+
+        return view('dashboard', compact('siswas', 'totalKelas', 'totalSiswa', 'totalJurusan', 'tahunAjarAktif', 'kelas', 'jurusan'));
     }
 
     /**

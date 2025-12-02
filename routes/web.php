@@ -3,6 +3,7 @@
 use App\Http\Controllers\TahunAjarController;
 use App\Http\Controllers\JurusanController;
 use App\Http\Controllers\KelasController;
+use App\Http\Controllers\KelasDetailController;
 use App\Http\Controllers\SiswaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
@@ -16,7 +17,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->withoutMiddleware('guest');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth', 'admin')->group(function () {
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -34,19 +35,12 @@ Route::middleware('auth')->group(function () {
 
     // Siswa
     Route::resource('siswa', SiswaController::class);
-
-    Route::post('/siswa/{id}/naik-kelas', [\App\Http\Controllers\SiswaController::class, 'naikKelas'])
+    Route::post('/siswa/{id}/naik-kelas', [KelasDetailController::class, 'naikKelas'])
     ->name('siswa.naikKelas');
-
-    Route::post('/siswa/{id}/mutasi', [\App\Http\Controllers\SiswaController::class, 'mutasi'])
-        ->name('siswa.mutasi');
-
-    Route::post('/siswa/{id}/lulus', [\App\Http\Controllers\SiswaController::class, 'lulus'])
-        ->name('siswa.lulus');
-
 
     // User Management
     Route::resource('user-management', UserController::class);
+    
 });
 
 require __DIR__.'/auth.php';

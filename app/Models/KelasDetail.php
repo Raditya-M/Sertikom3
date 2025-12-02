@@ -9,7 +9,7 @@ class KelasDetail extends Model
 {
     use HasFactory;
 
-    protected $table = 'kelas_detail';
+    protected $table = 'kelas_details';
 
     protected $fillable = [
         'siswa_id',

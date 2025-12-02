@@ -10,10 +10,15 @@ class KelasController extends Controller
 {
     public function index()
     {
-        $kelas = Kelas::all();
+        $kelas = Kelas::with('jurusan') // biar relasi jurusan ikut ke-load
+            ->orderBy('level_kelas', 'asc') // urut dari level terkecil
+            ->orderBy('nama_kelas', 'asc')  // optional, urut nama kelas
+            ->get();
+
         $jurusan = Jurusan::all();
         return view('kelas.index', compact('kelas', 'jurusan'));
     }
+
 
     public function create()
     {

@@ -1,11 +1,8 @@
-{{-- Modern kelas create form --}}
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-2xl text-slate-900 dark:text-slate-100">
-                Tambah Kelas
-            </h2>
-            <a href="{{ route('kelas.index') }}" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
+            <h2 class="font-bold text-3xl text-gray-900 dark:text-gray-100">Tambah Kelas</h2>
+            <a href="{{ route('kelas.index') }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -13,39 +10,45 @@
         </div>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm">
             <form action="{{ route('kelas.store') }}" method="POST" class="space-y-6">
                 @csrf
 
                 <div>
-                    <x-input-label value="Level Kelas" />
-                    <x-text-input name="level_kelas" placeholder="Contoh: X, XI, XII" class="mt-2 w-full" :value="old('level_kelas')" />
-                    <x-input-error :messages="$errors->get('level_kelas')" class="mt-2" />
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Level Kelas</label>
+                    <input type="text" name="level_kelas" placeholder="Contoh: 10, 11, 12" value="{{ old('level_kelas') }}" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm">
+                    @error('level_kelas')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
-                    <x-input-label value="Nama Kelas" />
-                    <x-text-input name="nama_kelas" placeholder="Masukkan nama kelas" class="mt-2 w-full" :value="old('nama_kelas')" />
-                    <x-input-error :messages="$errors->get('nama_kelas')" class="mt-2" />
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Nama Kelas</label>
+                    <input type="text" name="nama_kelas" placeholder="Masukkan nama kelas" value="{{ old('nama_kelas') }}" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm">
+                    @error('nama_kelas')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
-                    <x-input-label value="Jurusan" />
-                    <select name="jurusan_id" class="mt-2 w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-sm">
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Jurusan</label>
+                    <select name="jurusan_id" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm">
                         <option value="">Pilih Jurusan</option>
                         @foreach ($jurusan as $j)
                             <option value="{{ $j->id }}" {{ old('jurusan_id')==$j->id ? 'selected' : '' }}>{{ $j->nama_jurusan }}</option>
                         @endforeach
                     </select>
-                    <x-input-error :messages="$errors->get('jurusan_id')" class="mt-2" />
+                    @error('jurusan_id')
+                        <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="flex gap-3 justify-end pt-6 border-t border-slate-200 dark:border-slate-700">
-                    <a href="{{ route('kelas.index') }}" class="px-6 py-2.5 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 font-semibold rounded-lg transition duration-150">
+                <div class="flex gap-3 justify-end pt-6 border-t border-gray-200 dark:border-neutral-800">
+                    <a href="{{ route('kelas.index') }}" class="px-6 py-2.5 text-gray-700 dark:text-gray-200 bg-gray-200 dark:bg-neutral-800 hover:bg-gray-300 dark:hover:bg-neutral-700 font-bold rounded-lg transition shadow-sm">
                         Batal
                     </a>
-                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-150">
+                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition shadow-sm">
                         Simpan Kelas
                     </button>
                 </div>

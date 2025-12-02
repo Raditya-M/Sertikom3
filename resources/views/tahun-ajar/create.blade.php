@@ -1,11 +1,8 @@
-{{-- Modern tahun ajar create form --}}
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-2xl text-slate-900 dark:text-slate-100">
-                Tambah Tahun Ajar
-            </h2>
-            <a href="{{ route('tahun-ajar.index') }}" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
+            <h2 class="font-bold text-3xl text-gray-900 dark:text-gray-100">Tambah Tahun Ajar</h2>
+            <a href="{{ route('tahun-ajar.index') }}" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -13,28 +10,28 @@
         </div>
     </x-slot>
 
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm">
             <form action="{{ route('tahun-ajar.store') }}" method="POST" class="space-y-6">
                 @csrf
 
                 <div>
-                    <x-input-label value="Kode Tahun Ajar" />
-                    <x-text-input name="kode_tahun_ajar" placeholder="Contoh: 2024/2025" class="mt-2 w-full" :value="old('kode_tahun_ajar')" />
-                    <x-input-error :messages="$errors->get('kode_tahun_ajar')" class="mt-2" />
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Kode Tahun Ajar</label>
+                    <input type="text" name="kode_tahun_ajar" placeholder="Contoh: 2024/2025" value="{{ old('kode_tahun_ajar') }}" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm">
+                    @error('kode_tahun_ajar') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
-                    <x-input-label value="Nama Tahun Ajar" />
-                    <x-text-input name="nama_tahun_ajar" placeholder="Masukkan nama tahun ajar" class="mt-2 w-full" :value="old('nama_tahun_ajar')" />
-                    <x-input-error :messages="$errors->get('nama_tahun_ajar')" class="mt-2" />
+                    <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Nama Tahun Ajar</label>
+                    <input type="text" name="nama_tahun_ajar" placeholder="Masukkan nama tahun ajar" value="{{ old('nama_tahun_ajar') }}" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-100 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-sm">
+                    @error('nama_tahun_ajar') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="flex gap-3 justify-end pt-6 border-t border-slate-200 dark:border-slate-700">
-                    <a href="{{ route('tahun-ajar.index') }}" class="px-6 py-2.5 text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 font-semibold rounded-lg transition duration-150">
+                <div class="flex gap-3 justify-end pt-6 border-t border-gray-200 dark:border-neutral-800">
+                    <a href="{{ route('tahun-ajar.index') }}" class="px-6 py-2.5 text-gray-700 dark:text-gray-200 bg-gray-200 dark:bg-neutral-800 hover:bg-gray-300 dark:hover:bg-neutral-700 font-bold rounded-lg transition shadow-sm">
                         Batal
                     </a>
-                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-150">
+                    <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition shadow-sm">
                         Simpan Tahun Ajar
                     </button>
                 </div>
